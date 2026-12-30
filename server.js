@@ -26,6 +26,30 @@ pool.connect((err, client, release) => {
     release();
 });
 
+/**
+ * Crea la tabla `usuarios` si no existe (idempotente), dejando la base de
+ * datos lista sin pasos manuales. Si la base de datos aún no está disponible
+ * (ej. arranque en frío del servicio), reintenta cada 10 segundos.
+ */
+async function ensureSchema() {
+    try {
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS usuarios (
+                discord_id   BIGINT PRIMARY KEY,
+                username     TEXT NOT NULL,
+                master_token BYTEA NOT NULL,
+                expires_at   TIMESTAMPTZ NOT NULL
+            );
+        `);
+        console.info('✅ Esquema verificado: la tabla "usuarios" está lista');
+    } catch (err) {
+        console.error('❌ Error al crear/verificar la tabla "usuarios" (reintentando en 10s):', err);
+        setTimeout(ensureSchema, 10000);
+    }
+}
+
+ensureSchema();
+
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 10,
