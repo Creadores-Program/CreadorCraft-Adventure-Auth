@@ -240,7 +240,7 @@ client.once('clientReady', async () => {
     }
     const statuses = [
         { name: 'CreadorCraft Adventure ⚔️', type: ActivityType.Playing },
-        { name: '¿Saldrá antes que GTA 6? 💀', type: ActivityType.Watching },
+        { name: 'Algo?', type: ActivityType.Watching },
         { name: 'Usa /login en DM 🔑', type: ActivityType.Competing },
         { name: 'Próximamente...', type: ActivityType.Streaming, url: 'https://twitch.tv/trollhunters501' }
     ];
@@ -268,8 +268,8 @@ client.on('interactionCreate', async interaction => {
             const codeBuffer = crypto.randomBytes(6);
             const codeHex = codeBuffer.toString('hex').toUpperCase();
 
-            if (pendingCodes.has(discordId)) {
-                clearTimeout(pendingCodes.get(discordId).timeout);
+            if (pendingCodes.has(codeHex)) {
+                clearTimeout(pendingCodes.get(codeHex).timeout);
             }
 
             const timeout = setTimeout(() => {
