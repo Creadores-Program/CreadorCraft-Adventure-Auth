@@ -230,7 +230,7 @@ client.once('clientReady', async () => {
 
 client.on('interactionCreate', async interaction => {
     if (interaction.isChatInputCommand()) {
-        if (interaction.channel.type !== ChannelType.DM) {
+        if (interaction.inGuild() || (interaction.channel && interaction.channel.type !== ChannelType.DM)) {
             return interaction.reply({
                 content: '❌ **Seguridad:** Este comando solo puede ejecutarse en **Mensaje Privado (Chat Directo)** con el bot.',
                 ephemeral: true
@@ -288,7 +288,7 @@ client.on('interactionCreate', async interaction => {
     }
 
     else if (interaction.isButton()) {
-        if (interaction.channel.type !== ChannelType.DM) return;
+        if (interaction.inGuild() || (interaction.channel && interaction.channel.type !== ChannelType.DM)) return;
 
         const discordId = interaction.user.id;
 
@@ -325,5 +325,7 @@ client.on('interactionCreate', async interaction => {
         }
     }
 });
+client.on('error', console.error);
+process.on('unhandledRejection', err => console.error('❌ Unhandled rejection:', err));
 
 client.login(process.env.DISCORD_BOT_TOKEN);
